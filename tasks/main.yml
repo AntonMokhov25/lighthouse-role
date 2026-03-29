@@ -1,0 +1,28 @@
+---
+# tasks file for lighthouse-role
+- name: Install Nginx
+  ansible.builtin.apt:
+    name: nginx
+    state: present
+    update_cache: true
+
+- name: Create Lighthouse directory
+  ansible.builtin.file:
+    path: /var/www/html/lighthouse
+    state: directory
+    mode: "0755"
+
+- name: Download Lighthouse archive
+  ansible.builtin.get_url:
+    url: "https://github.com/VKCOM/lighthouse/archive/refs/heads/master.zip&quot;
+    dest: "/tmp/lighthouse.zip"
+    mode: "0644"
+
+- name: Unzip Lighthouse
+  ansible.builtin.unarchive:
+    src: "/tmp/lighthouse.zip"
+    dest: "/var/www/html/lighthouse"
+    remote_src: true
+    extra_opts:
+      - --strip-components=1
+  notify: Restart Nginx
